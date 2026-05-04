@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resort Management System</title>
+  <meta name="description" content="Working resort management web app for customer records, bookings, services, and billing." />
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&f[]=cabinet-grotesk@500,700,800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --text-2xl: clamp(2rem, 1.2rem + 2.5vw, 3.5rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem;
+      --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem; --space-16: 4rem;
+      --color-bg: #f7f6f2;
+      --color-surface: #f9f8f5;
+      --color-surface-2: #fbfbf9;
+      --color-surface-offset: #edeae5;
+      --color-border: #d4d1ca;
+      --color-text: #28251d;
+      --color-text-muted: #6e6b63;
+      --color-text-faint: #9d9a92;
+      --color-primary: #01696f;
+      --color-primary-hover: #0c4e54;
+      --color-primary-highlight: #dceaea;
+      --color-success: #437a22;
+      --color-warning: #964219;
+      --color-error: #a12c7b;
+      --radius-sm: 0.375rem; --radius-md: 0.5rem; --radius-lg: 0.75rem; --radius-xl: 1rem; --radius-full: 9999px;
+      --shadow-sm: 0 1px 2px rgba(40, 37, 29, 0.08);
+      --shadow-md: 0 12px 32px rgba(40, 37, 29, 0.10);
+      --content-wide: 1200px;
+      --font-body: 'Satoshi', sans-serif;
+      --font-display: 'Cabinet Grotesk', sans-serif;
+    }
+    [data-theme="dark"] {
+      --color-bg: #171614;
+      --color-surface: #1c1b19;
+      --color-surface-2: #201f1d;
+      --color-surface-offset: #2a2927;
+      --color-border: #393836;
+      --color-text: #ece9e1;
+      --color-text-muted: #b6b1a8;
+      --color-text-faint: #8f8a80;
+      --color-primary: #4f98a3;
+      --color-primary-hover: #227f8b;
+      --color-primary-highlight: #233336;
+      --color-success: #79b35a;
+      --color-warning: #d78b61;
+      --color-error: #d163a7;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+      --shadow-md: 0 16px 40px rgba(0,0,0,0.38);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; min-height: 100dvh; font-family: var(--font-body); font-size: var(--text-base); color: var(--color-text); background: var(--color-bg); }
+    img, svg, canvas { display: block; max-width: 100%; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: var(--radius-sm); }
+    .app-shell { display: grid; grid-template-columns: 280px 1fr; min-height: 100dvh; }
+    .sidebar {
+      background: linear-gradient(180deg, var(--color-surface), var(--color-surface-2));
+      border-right: 1px solid rgba(40,37,29,0.12);
+      padding: var(--space-6);
+      position: sticky; top: 0; height: 100dvh; overflow: auto;
+    }
+    .brand { display: flex; gap: var(--space-3); align-items: center; margin-bottom: var(--space-8); }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 14px; background: var(--color-primary);
+      color: white; display: grid; place-items: center; box-shadow: var(--shadow-sm);
+      flex: 0 0 auto;
+    }
+    .brand h1 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0; line-height: 1; }
+    .brand small { color: var(--color-text-muted); display: block; margin-top: 4px; }
+    .nav { display: grid; gap: var(--space-2); }
+    .nav button {
+      display: flex; align-items: center; gap: var(--space-3); width: 100%; text-align: left;
+      padding: 0.9rem 1rem; border: 1px solid transparent; background: transparent; border-radius: var(--radius-lg); color: var(--color-text-muted);
+      transition: 180ms ease;
+    }
+    .nav button.active, .nav button:hover { background: var(--color-primary-highlight); color: var(--color-text); border-color: rgba(40,37,29,0.08); }
+    .main { min-width: 0; }
+    .topbar {
+      position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: var(--space-4);
+      padding: var(--space-4) var(--space-6); backdrop-filter: blur(14px); background: color-mix(in srgb, var(--color-bg) 78%, transparent);
+      border-bottom: 1px solid rgba(40,37,29,0.08);
+    }
+    .topbar h2 { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); }
+    .toolbar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+    .btn, .theme-toggle, .ghost {
+      border: 1px solid rgba(40,37,29,0.12); background: var(--color-surface); color: var(--color-text);
+      padding: 0.8rem 1rem; border-radius: var(--radius-lg); min-height: 44px;
+    }
+    .btn.primary { background: var(--color-primary); color: white; border-color: transparent; }
+    .btn.primary:hover { background: var(--color-primary-hover); }
+    .ghost { background: transparent; }
+    .page { max-width: var(--content-wide); margin: 0 auto; padding: var(--space-6); display: grid; gap: var(--space-6); }
+    .hero {
+      display: grid; grid-template-columns: 1.3fr 0.9fr; gap: var(--space-6);
+      background: linear-gradient(135deg, var(--color-surface), var(--color-surface-2));
+      border: 1px solid rgba(40,37,29,0.1); border-radius: 28px; padding: clamp(1.5rem, 3vw, 3rem);
+      box-shadow: var(--shadow-md);
+    }
+    .hero h3 { font-family: var(--font-display); font-size: var(--text-2xl); margin: 0 0 var(--space-3); line-height: 1; }
+    .hero p { color: var(--color-text-muted); margin: 0; max-width: 55ch; }
+    .hero-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+    .metric {
+      background: var(--color-bg); border: 1px solid rgba(40,37,29,0.08); border-radius: 22px; padding: var(--space-4);
+    }
+    .metric span { color: var(--color-text-muted); font-size: var(--text-sm); }
+    .metric strong { display: block; margin-top: var(--space-2); font-size: var(--text-xl); font-family: var(--font-display); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
+    .card {
+      background: var(--color-surface); border: 1px solid rgba(40,37,29,0.1); border-radius: 24px; padding: var(--space-5);
+      box-shadow: var(--shadow-sm);
+    }
+    .card h3, .card h4 { margin: 0 0 var(--space-4); font-family: var(--font-display); }
+    .section-note { color: var(--color-text-muted); margin-top: -0.5rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+    .field { display: grid; gap: 0.45rem; }
+    .field label { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .field input, .field select, .field textarea {
+      width: 100%; border-radius: 14px; border: 1px solid rgba(40,37,29,0.14); background: var(--color-bg); color: var(--color-text);
+      padding: 0.85rem 1rem; min-height: 46px;
+    }
+    .field textarea { min-height: 110px; resize: vertical; }
+    .actions { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-4); }
+    .table-wrap { overflow: auto; border-radius: 20px; border: 1px solid rgba(40,37,29,0.1); }
+    table { width: 100%; border-collapse: collapse; min-width: 700px; background: var(--color-surface); }
+    th, td { padding: 0.95rem 1rem; text-align: left; border-bottom: 1px solid rgba(40,37,29,0.08); }
+    th { font-size: var(--text-sm); color: var(--color-text-muted); background: var(--color-surface-2); }
+    .badge { display: inline-flex; align-items: center; padding: 0.35rem 0.7rem; border-radius: 999px; font-size: var(--text-xs); font-weight: 700; }
+    .ok { background: color-mix(in srgb, var(--color-success) 15%, transparent); color: var(--color-success); }
+    .warn { background: color-mix(in srgb, var(--color-warning) 15%, transparent); color: var(--color-warning); }
+    .info { background: color-mix(in srgb, var(--color-primary) 12%, transparent); color: var(--color-primary); }
+    .danger { background: color-mix(in srgb, var(--color-error) 15%, transparent); color: var(--color-error); }
+    .hidden { display: none !important; }
+    .receipt {
+      background: var(--color-surface-2); border: 1px dashed rgba(40,37,29,0.18); border-radius: 22px; padding: var(--space-5);
+    }
+    .receipt-line { display: flex; justify-content: space-between; gap: var(--space-3); padding: 0.5rem 0; border-bottom: 1px dashed rgba(40,37,29,0.1); }
+    .receipt-line.total { font-weight: 800; font-size: var(--text-lg); border-bottom: 0; padding-top: 1rem; }
+    .muted { color: var(--color-text-muted); }
+    .search-box { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+    .inline-stat { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0; border-bottom: 1px solid rgba(40,37,29,0.08); }
+    .chart-wrap { height: 320px; }
+    .footer-note { color: var(--color-text-faint); font-size: var(--text-sm); }
+    .mobile-nav { display: none; }
+    @media (max-width: 1080px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .mobile-nav {
+        display: flex; position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 20;
+        gap: var(--space-2); background: color-mix(in srgb, var(--color-surface) 88%, transparent); padding: var(--space-2);
+        border: 1px solid rgba(40,37,29,0.1); border-radius: 20px; backdrop-filter: blur(16px); overflow: auto;
+      }
+      .mobile-nav button { min-width: max-content; }
+      .page { padding-bottom: 6rem; }
+    }
+    @media (max-width: 860px) {
+      .hero, .grid-3, .grid-2, .form-grid { grid-template-columns: 1fr; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Resort Management logo">
+            <path d="M4 18h16"/>
+            <path d="M6 18V9l6-4 6 4v9"/>
+            <path d="M9 18v-4h6v4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>ResortFlow</h1>
+          <small>Resort management web app</small>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <button class="nav-btn active" data-view="dashboard"><i data-lucide="layout-dashboard"></i>Dashboard</button>
+        <button class="nav-btn" data-view="customers"><i data-lucide="users"></i>Customers</button>
+        <button class="nav-btn" data-view="bookings"><i data-lucide="calendar-days"></i>Bookings</button>
+        <button class="nav-btn" data-view="services"><i data-lucide="concierge-bell"></i>Services</button>
+        <button class="nav-btn" data-view="billing"><i data-lucide="receipt"></i>Billing</button>
+        <button class="nav-btn" data-view="records"><i data-lucide="search"></i>Records</button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Dashboard</h2>
+          <div class="muted" id="pageSubtitle">Run bookings, services, billing, and customer records from one place.</div>
+        </div>
+        <div class="toolbar">
+          <button class="theme-toggle" data-theme-toggle aria-label="Switch theme"><i data-lucide="moon"></i></button>
+          <button class="ghost" id="loadDemo"><i data-lucide="sparkles"></i> Load demo data</button>
+          <button class="ghost" id="exportData"><i data-lucide="download"></i> Export JSON</button>
+          <label class="btn" for="importFile"><i data-lucide="upload"></i> Import JSON</label>
+          <input id="importFile" type="file" accept="application/json" class="hidden" />
+        </div>
+      </header>
+
+      <div class="page">
+        <section class="view" id="dashboardView">
+          <div class="hero">
+            <div>
+              <span class="badge info">Working prototype</span>
+              <h3>Front desk, booking, services, and billing in one smooth workflow.</h3>
+              <p>This website turns the original CBSE project idea into a usable resort management app. Add customers, assign rooms, record restaurant, gaming, and fashion charges, then generate a final bill instantly.</p>
+            </div>
+            <div class="hero-grid">
+              <div class="metric"><span>Total customers</span><strong id="metricCustomers">0</strong></div>
+              <div class="metric"><span>Active bookings</span><strong id="metricBookings">0</strong></div>
+              <div class="metric"><span>Service entries</span><strong id="metricServices">0</strong></div>
+              <div class="metric"><span>Total revenue</span><strong id="metricRevenue">Rs. 0</strong></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Occupancy and revenue</h3>
+              <p class="section-note">Live app metrics based on current in-memory data.</p>
+              <div class="chart-wrap"><canvas id="overviewChart"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>Recent activity</h3>
+              <div id="activityFeed"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view hidden" id="customersView">
+          <div class="grid-2">
+            <div class="card">
+              <h3>Add customer</h3>
+              <div class="form-grid">
+                <div class="field"><label for="cid">Customer ID</label><input id="cid" placeholder="C101" /></div>
+                <div class="field"><label for="cname">Name</label><input id="cname" placeholder="Aarav Singh" /></div>
+                <div class="field"><label for="cage">Age</label><input id="cage" type="number" placeholder="24" /></div>
+                <div class="field"><label for="ccountry">Country</label><input id="ccountry" placeholder="India" /></div>
+                <div class="field"><label for="cphone">Phone</label><input id="cphone" placeholder="9876543210" /></div>
+                <div class="field"><label for="cemail">Email</label><input id="cemail" type="email" placeholder="guest@email.com" /></div>
+                <div class="field" style="grid-column: 1 / -1;"><label for="caddress">Address</label><textarea id="caddress" placeholder="Full address"></textarea></div>
+              </div>
+              <div class="actions">
+                <button class="btn primary" id="saveCustomer">Save customer</button>
+                <button class="btn" id="clearCustomer">Clear form</button>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Customer records</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>ID</th><th>Name</th><th>Country</th><th>Phone</th><th>Email</th></tr>
+                  </thead>
+                  <tbody id="customerTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view hidden" id="bookingsView">
+          <div class="grid-2">
+            <div class="card">
+              <h3>Create booking</h3>
+              <div class="form-grid">
+                <div class="field"><label for="bookingCustomer">Customer</label><select id="bookingCustomer"></select></div>
+                <div class="field"><label for="roomChoice">Room type</label>
+                  <select id="roomChoice">
+                    <option value="Ultra Royal" data-rate="10000">Ultra Royal - Rs. 10000/day</option>
+                    <option value="Royal" data-rate="5000">Royal - Rs. 5000/day</option>
+                    <option value="Elite" data-rate="3500">Elite - Rs. 3500/day</option>
+                    <option value="Budget" data-rate="2500">Budget - Rs. 2500/day</option>
+                  </select>
+                </div>
+                <div class="field"><label for="roomNo">Room number</label><input id="roomNo" type="number" placeholder="204" /></div>
+                <div class="field"><label for="days">No. of days</label><input id="days" type="number" min="1" value="1" /></div>
+                <div class="field"><label for="checkIn">Check-in</label><input id="checkIn" type="date" /></div>
+                <div class="field"><label for="checkOut">Check-out</label><input id="checkOut" type="date" /></div>
+              </div>
+              <div class="actions">
+                <button class="btn primary" id="saveBooking">Save booking</button>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Booking records</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Customer</th><th>Room</th><th>Room No.</th><th>Days</th><th>Rent</th></tr>
+                  </thead>
+                  <tbody id="bookingTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view hidden" id="servicesView">
+          <div class="grid-3">
+            <div class="card">
+              <h4>Restaurant</h4>
+              <div class="field"><label for="restaurantCustomer">Customer</label><select id="restaurantCustomer"></select></div>
+              <div class="field"><label for="restaurantDish">Cuisine</label>
+                <select id="restaurantDish">
+                  <option value="Vegetarian Combo" data-rate="300">Vegetarian Combo - Rs. 300</option>
+                  <option value="Non-Vegetarian Combo" data-rate="500">Non-Vegetarian Combo - Rs. 500</option>
+                  <option value="Veg & Non-Veg Combo" data-rate="750">Veg & Non-Veg Combo - Rs. 750</option>
+                </select>
+              </div>
+              <div class="field"><label for="restaurantQty">Quantity</label><input id="restaurantQty" type="number" min="1" value="1"></div>
+              <div class="actions"><button class="btn primary" id="saveRestaurant">Add food bill</button></div>
+            </div>
+            <div class="card">
+              <h4>Gaming</h4>
+              <div class="field"><label for="gamingCustomer">Customer</label><select id="gamingCustomer"></select></div>
+              <div class="field"><label for="gamingItem">Game</label>
+                <select id="gamingItem">
+                  <option value="Table Tennis" data-rate="150">Table Tennis - Rs. 150/hr</option>
+                  <option value="Bowling" data-rate="100">Bowling - Rs. 100/hr</option>
+                  <option value="Snooker" data-rate="250">Snooker - Rs. 250/hr</option>
+                  <option value="VR World Gaming" data-rate="400">VR World Gaming - Rs. 400/hr</option>
+                  <option value="Video Games" data-rate="300">Video Games - Rs. 300/hr</option>
+                  <option value="Swimming Pool Games" data-rate="350">Swimming Pool Games - Rs. 350/hr</option>
+                </select>
+              </div>
+              <div class="field"><label for="gamingHours">Hours</label><input id="gamingHours" type="number" min="1" value="1"></div>
+              <div class="actions"><button class="btn primary" id="saveGaming">Add gaming bill</button></div>
+            </div>
+            <div class="card">
+              <h4>Fashion store</h4>
+              <div class="field"><label for="fashionCustomer">Customer</label><select id="fashionCustomer"></select></div>
+              <div class="field"><label for="fashionItem">Item</label>
+                <select id="fashionItem">
+                  <option value="Shirts" data-rate="1500">Shirts - Rs. 1500</option>
+                  <option value="T-Shirts" data-rate="300">T-Shirts - Rs. 300</option>
+                  <option value="Pants" data-rate="2000">Pants - Rs. 2000</option>
+                  <option value="Jeans" data-rate="4000">Jeans - Rs. 4000</option>
+                  <option value="Tassel Top" data-rate="500">Tassel Top - Rs. 500</option>
+                  <option value="Gown" data-rate="3000">Gown - Rs. 3000</option>
+                  <option value="Western Dress" data-rate="3000">Western Dress - Rs. 3000</option>
+                  <option value="Skirts" data-rate="400">Skirts - Rs. 400</option>
+                  <option value="Trousers" data-rate="200">Trousers - Rs. 200</option>
+                  <option value="Innerwear" data-rate="30">Innerwear - Rs. 30</option>
+                </select>
+              </div>
+              <div class="field"><label for="fashionQty">Quantity</label><input id="fashionQty" type="number" min="1" value="1"></div>
+              <div class="actions"><button class="btn primary" id="saveFashion">Add fashion bill</button></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Service entries</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Customer</th><th>Service</th><th>Item</th><th>Units</th><th>Bill</th></tr>
+                </thead>
+                <tbody id="serviceTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="view hidden" id="billingView">
+          <div class="grid-2">
+            <div class="card">
+              <h3>Generate bill</h3>
+              <p class="section-note">Choose a customer and build a final invoice from booking and service records.</p>
+              <div class="field"><label for="billCustomer">Customer</label><select id="billCustomer"></select></div>
+              <div class="actions">
+                <button class="btn primary" id="generateBill">Generate bill</button>
+                <button class="btn" id="printBill">Print</button>
+              </div>
+            </div>
+            <div class="receipt" id="receiptBox">
+              <div class="muted">Select a customer to generate the current bill.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view hidden" id="recordsView">
+          <div class="card">
+            <h3>Search records</h3>
+            <div class="search-box">
+              <input id="searchInput" class="btn" style="flex:1 1 280px; background: var(--color-bg);" placeholder="Search by customer ID or name" />
+              <button class="btn primary" id="searchBtn">Search</button>
+            </div>
+            <div id="searchResult" style="margin-top: 1rem;"></div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Billing archive</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Customer</th><th>Room</th><th>Services</th><th>Total</th></tr></thead>
+                  <tbody id="billingTable"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Quick totals</h3>
+              <div id="quickTotals"></div>
+              <p class="footer-note">Data stays in memory until you export it. Use Export JSON to save your current records.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="mobile-nav" aria-label="Mobile navigation">
+    <button class="nav-btn btn active" data-view="dashboard">Dashboard</button>
+    <button class="nav-btn btn" data-view="customers">Customers</button>
+    <button class="nav-btn btn" data-view="bookings">Bookings</button>
+    <button class="nav-btn btn" data-view="services">Services</button>
+    <button class="nav-btn btn" data-view="billing">Billing</button>
+    <button class="nav-btn btn" data-view="records">Records</button>
+  </div>
+
+  <script>
+    const appState = {
+      customers: [],
+      bookings: [],
+      services: [],
+      bills: [],
+      activity: []
+    };
+
+    const money = value => `Rs. ${Number(value || 0).toLocaleString('en-IN')}`;
+    const byId = id => document.getElementById(id);
+    let overviewChart;
+
+    function addActivity(text) {
+      appState.activity.unshift({ text, time: new Date().toLocaleString() });
+      appState.activity = appState.activity.slice(0, 8);
+    }
+
+    function setView(view) {
+      document.querySelectorAll('.view').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.view === view));
+      byId(view + 'View').classList.remove('hidden');
+      const map = {
+        dashboard: ['Dashboard', 'Run bookings, services, billing, and customer records from one place.'],
+        customers: ['Customers', 'Add new guests and keep customer details searchable.'],
+        bookings: ['Bookings', 'Create room reservations with rate-based rent calculation.'],
+        services: ['Services', 'Add restaurant, gaming, and fashion charges.'],
+        billing: ['Billing', 'Generate a combined customer invoice instantly.'],
+        records: ['Records', 'Search old records and inspect current totals.']
+      };
+      byId('pageTitle').textContent = map[view][0];
+      byId('pageSubtitle').textContent = map[view][1];
+    }
+
+    function updateSelectOptions() {
+      const selects = ['bookingCustomer', 'restaurantCustomer', 'gamingCustomer', 'fashionCustomer', 'billCustomer'];
+      selects.forEach(id => {
+        const sel = byId(id);
+        const current = sel.value;
+        sel.innerHTML = appState.customers.length
+          ? appState.customers.map(c => `<option value="${c.cid}">${c.cid} — ${c.name}</option>`).join('')
+          : '<option value="">No customers yet</option>';
+        if ([...sel.options].some(o => o.value === current)) sel.value = current;
+      });
+    }
+
+    function renderCustomers() {
+      byId('customerTable').innerHTML = appState.customers.length
+        ? appState.customers.map(c => `<tr><td>${c.cid}</td><td>${c.name}</td><td>${c.country}</td><td>${c.phone}</td><td>${c.email}</td></tr>`).join('')
+        : '<tr><td colspan="5" class="muted">No customer records yet.</td></tr>';
+      updateSelectOptions();
+    }
+
+    function renderBookings() {
+      byId('bookingTable').innerHTML = appState.bookings.length
+        ? appState.bookings.map(b => `<tr><td>${b.customerName}</td><td>${b.roomChoice}</td><td>${b.roomNo}</td><td>${b.days}</td><td>${money(b.rent)}</td></tr>`).join('')
+        : '<tr><td colspan="5" class="muted">No bookings yet.</td></tr>';
+    }
+
+    function renderServices() {
+      byId('serviceTable').innerHTML = appState.services.length
+        ? appState.services.map(s => `<tr><td>${s.customerName}</td><td>${s.type}</td><td>${s.item}</td><td>${s.units}</td><td>${money(s.bill)}</td></tr>`).join('')
+        : '<tr><td colspan="5" class="muted">No service entries yet.</td></tr>';
+    }
+
+    function renderBills() {
+      byId('billingTable').innerHTML = appState.bills.length
+        ? appState.bills.map(b => `<tr><td>${b.customerName}</td><td>${money(b.roomRent)}</td><td>${money(b.serviceTotal)}</td><td>${money(b.total)}</td></tr>`).join('')
+        : '<tr><td colspan="4" class="muted">No generated bills yet.</td></tr>';
+    }
+
+    function renderActivity() {
+      byId('activityFeed').innerHTML = appState.activity.length
+        ? appState.activity.map(a => `<div class="inline-stat"><div>${a.text}</div><small class="muted">${a.time}</small></div>`).join('')
+        : '<div class="muted">No activity yet. Load demo data or start adding records.</div>';
+    }
+
+    function renderQuickTotals() {
+      const roomRevenue = appState.bookings.reduce((sum, b) => sum + b.rent, 0);
+      const serviceRevenue = appState.services.reduce((sum, s) => sum + s.bill, 0);
+      const totalRevenue = roomRevenue + serviceRevenue;
+      byId('quickTotals').innerHTML = `
+        <div class="inline-stat"><span>Room revenue</span><strong>${money(roomRevenue)}</strong></div>
+        <div class="inline-stat"><span>Service revenue</span><strong>${money(serviceRevenue)}</strong></div>
+        <div class="inline-stat"><span>Total revenue</span><strong>${money(totalRevenue)}</strong></div>
+        <div class="inline-stat"><span>Generated bills</span><strong>${appState.bills.length}</strong></div>
+      `;
+    }
+
+    function renderMetrics() {
+      byId('metricCustomers').textContent = appState.customers.length;
+      byId('metricBookings').textContent = appState.bookings.length;
+      byId('metricServices').textContent = appState.services.length;
+      const totalRevenue = appState.bookings.reduce((sum, b) => sum + b.rent, 0) + appState.services.reduce((sum, s) => sum + s.bill, 0);
+      byId('metricRevenue').textContent = money(totalRevenue);
+      renderQuickTotals();
+      drawChart();
+    }
+
+    function drawChart() {
+      const roomRevenue = appState.bookings.reduce((sum, b) => sum + b.rent, 0);
+      const restaurantRevenue = appState.services.filter(s => s.type === 'Restaurant').reduce((sum, s) => sum + s.bill, 0);
+      const gamingRevenue = appState.services.filter(s => s.type === 'Gaming').reduce((sum, s) => sum + s.bill, 0);
+      const fashionRevenue = appState.services.filter(s => s.type === 'Fashion').reduce((sum, s) => sum + s.bill, 0);
+      const ctx = byId('overviewChart');
+      if (overviewChart) overviewChart.destroy();
+      overviewChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Room Rent', 'Restaurant', 'Gaming', 'Fashion'],
+          datasets: [{
+            data: [roomRevenue, restaurantRevenue, gamingRevenue, fashionRevenue],
+            backgroundColor: ['#01696f', '#d19900', '#7a39bb', '#a13544'],
+            borderRadius: 10
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { callback: v => 'Rs. ' + v } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderAll() {
+      renderCustomers();
+      renderBookings();
+      renderServices();
+      renderBills();
+      renderActivity();
+      renderMetrics();
+      lucide.createIcons();
+    }
+
+    function getCustomerById(cid) {
+      return appState.customers.find(c => c.cid === cid);
+    }
+
+    function saveCustomer() {
+      const customer = {
+        cid: byId('cid').value.trim(),
+        name: byId('cname').value.trim(),
+        age: byId('cage').value.trim(),
+        country: byId('ccountry').value.trim(),
+        phone: byId('cphone').value.trim(),
+        email: byId('cemail').value.trim(),
+        address: byId('caddress').value.trim()
+      };
+      if (!customer.cid || !customer.name) return alert('Customer ID and name are required.');
+      if (appState.customers.some(c => c.cid === customer.cid)) return alert('Customer ID already exists.');
+      appState.customers.push(customer);
+      addActivity(`Customer ${customer.name} added.`);
+      renderAll();
+      clearCustomer();
+      alert('Customer saved successfully.');
+    }
+
+    function clearCustomer() {
+      ['cid','cname','cage','ccountry','cphone','cemail','caddress'].forEach(id => byId(id).value = '');
+    }
+
+    function saveBooking() {
+      const customerId = byId('bookingCustomer').value;
+      const customer = getCustomerById(customerId);
+      if (!customer) return alert('Add a customer first.');
+      const roomSelect = byId('roomChoice');
+      const roomChoice = roomSelect.value;
+      const rate = Number(roomSelect.selectedOptions[0].dataset.rate);
+      const days = Number(byId('days').value);
+      const roomNo = byId('roomNo').value.trim();
+      const checkIn = byId('checkIn').value;
+      const checkOut = byId('checkOut').value;
+      if (!roomNo || !days || !checkIn || !checkOut) return alert('Fill all booking fields.');
+      const booking = { customerId, customerName: customer.name, roomChoice, roomNo, days, checkIn, checkOut, rate, rent: rate * days };
+      appState.bookings.push(booking);
+      addActivity(`Booking created for ${customer.name} in ${roomChoice}.`);
+      renderAll();
+      alert('Booking saved successfully.');
+    }
+
+    function saveService(type, customerSelectId, itemSelectId, qtyId) {
+      const customerId = byId(customerSelectId).value;
+      const customer = getCustomerById(customerId);
+      if (!customer) return alert('Select a valid customer.');
+      const itemSelect = byId(itemSelectId);
+      const item = itemSelect.value;
+      const rate = Number(itemSelect.selectedOptions[0].dataset.rate);
+      const units = Number(byId(qtyId).value);
+      if (!units || units < 1) return alert('Units must be at least 1.');
+      const service = { customerId, customerName: customer.name, type, item, units, rate, bill: rate * units };
+      appState.services.push(service);
+      addActivity(`${type} charge added for ${customer.name}.`);
+      renderAll();
+      alert(`${type} entry saved.`);
+    }
+
+    function generateBill() {
+      const customerId = byId('billCustomer').value;
+      const customer = getCustomerById(customerId);
+      if (!customer) return alert('Select a customer.');
+      const booking = appState.bookings.find(b => b.customerId === customerId);
+      const services = appState.services.filter(s => s.customerId === customerId);
+      const roomRent = booking ? booking.rent : 0;
+      const restaurantBill = services.filter(s => s.type === 'Restaurant').reduce((sum, s) => sum + s.bill, 0);
+      const gamingBill = services.filter(s => s.type === 'Gaming').reduce((sum, s) => sum + s.bill, 0);
+      const fashionBill = services.filter(s => s.type === 'Fashion').reduce((sum, s) => sum + s.bill, 0);
+      const serviceTotal = restaurantBill + gamingBill + fashionBill;
+      const total = roomRent + serviceTotal;
+      const bill = { customerId, customerName: customer.name, roomRent, restaurantBill, gamingBill, fashionBill, serviceTotal, total, generatedAt: new Date().toLocaleString() };
+      const existingIndex = appState.bills.findIndex(b => b.customerId === customerId);
+      if (existingIndex >= 0) appState.bills[existingIndex] = bill; else appState.bills.push(bill);
+      byId('receiptBox').innerHTML = `
+        <h3 style="margin-top:0; font-family: var(--font-display);">Customer billing</h3>
+        <div class="muted">${customer.name} · ${customer.cid} · ${bill.generatedAt}</div>
+        <div class="receipt-line"><span>Room rent</span><strong>${money(roomRent)}</strong></div>
+        <div class="receipt-line"><span>Restaurant bill</span><strong>${money(restaurantBill)}</strong></div>
+        <div class="receipt-line"><span>Gaming bill</span><strong>${money(gamingBill)}</strong></div>
+        <div class="receipt-line"><span>Fashion bill</span><strong>${money(fashionBill)}</strong></div>
+        <div class="receipt-line total"><span>Total amount</span><strong>${money(total)}</strong></div>
+      `;
+      addActivity(`Bill generated for ${customer.name}.`);
+      renderAll();
+    }
+
+    function searchRecords() {
+      const query = byId('searchInput').value.trim().toLowerCase();
+      if (!query) return alert('Enter a customer ID or name.');
+      const customer = appState.customers.find(c => c.cid.toLowerCase() === query || c.name.toLowerCase().includes(query));
+      if (!customer) {
+        byId('searchResult').innerHTML = '<div class="badge danger">No matching customer found</div>';
+        return;
+      }
+      const booking = appState.bookings.find(b => b.customerId === customer.cid);
+      const services = appState.services.filter(s => s.customerId === customer.cid);
+      const bill = appState.bills.find(b => b.customerId === customer.cid);
+      byId('searchResult').innerHTML = `
+        <div class="card" style="margin-top:1rem; padding: 1rem;">
+          <h4 style="margin-top:0;">${customer.name} <span class="badge info">${customer.cid}</span></h4>
+          <p class="muted">${customer.country} · ${customer.phone} · ${customer.email}</p>
+          <div class="inline-stat"><span>Booking</span><strong>${booking ? `${booking.roomChoice} / Room ${booking.roomNo}` : 'No booking'}</strong></div>
+          <div class="inline-stat"><span>Service entries</span><strong>${services.length}</strong></div>
+          <div class="inline-stat"><span>Current bill</span><strong>${bill ? money(bill.total) : 'Not generated yet'}</strong></div>
+        </div>
+      `;
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'resort-management-data.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function importJSON(file) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          ['customers','bookings','services','bills','activity'].forEach(key => appState[key] = Array.isArray(data[key]) ? data[key] : []);
+          renderAll();
+          alert('Data imported successfully.');
+        } catch {
+          alert('Invalid JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadDemoData() {
+      appState.customers = [
+        { cid: 'C101', name: 'Aarav Singh', age: 24, country: 'India', phone: '9876543210', email: 'aarav@example.com', address: 'Patna, Bihar' },
+        { cid: 'C102', name: 'Riya Mehta', age: 29, country: 'India', phone: '9123456780', email: 'riya@example.com', address: 'Delhi' },
+        { cid: 'C103', name: 'John Wilson', age: 35, country: 'UK', phone: '9988776655', email: 'john@example.com', address: 'London' }
+      ];
+      appState.bookings = [
+        { customerId: 'C101', customerName: 'Aarav Singh', roomChoice: 'Royal', roomNo: 204, days: 2, checkIn: '2026-05-01', checkOut: '2026-05-03', rate: 5000, rent: 10000 },
+        { customerId: 'C102', customerName: 'Riya Mehta', roomChoice: 'Elite', roomNo: 305, days: 3, checkIn: '2026-05-02', checkOut: '2026-05-05', rate: 3500, rent: 10500 }
+      ];
+      appState.services = [
+        { customerId: 'C101', customerName: 'Aarav Singh', type: 'Restaurant', item: 'Vegetarian Combo', units: 2, rate: 300, bill: 600 },
+        { customerId: 'C101', customerName: 'Aarav Singh', type: 'Gaming', item: 'Bowling', units: 2, rate: 100, bill: 200 },
+        { customerId: 'C102', customerName: 'Riya Mehta', type: 'Fashion', item: 'Gown', units: 1, rate: 3000, bill: 3000 },
+        { customerId: 'C103', customerName: 'John Wilson', type: 'Restaurant', item: 'Veg & Non-Veg Combo', units: 1, rate: 750, bill: 750 }
+      ];
+      appState.bills = [
+        { customerId: 'C101', customerName: 'Aarav Singh', roomRent: 10000, restaurantBill: 600, gamingBill: 200, fashionBill: 0, serviceTotal: 800, total: 10800, generatedAt: new Date().toLocaleString() }
+      ];
+      appState.activity = [
+        { text: 'Demo dataset loaded.', time: new Date().toLocaleString() },
+        { text: 'Bill generated for Aarav Singh.', time: new Date().toLocaleString() },
+        { text: 'Fashion charge added for Riya Mehta.', time: new Date().toLocaleString() }
+      ];
+      renderAll();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => setView(btn.dataset.view)));
+    byId('saveCustomer').addEventListener('click', saveCustomer);
+    byId('clearCustomer').addEventListener('click', clearCustomer);
+    byId('saveBooking').addEventListener('click', saveBooking);
+    byId('saveRestaurant').addEventListener('click', () => saveService('Restaurant', 'restaurantCustomer', 'restaurantDish', 'restaurantQty'));
+    byId('saveGaming').addEventListener('click', () => saveService('Gaming', 'gamingCustomer', 'gamingItem', 'gamingHours'));
+    byId('saveFashion').addEventListener('click', () => saveService('Fashion', 'fashionCustomer', 'fashionItem', 'fashionQty'));
+    byId('generateBill').addEventListener('click', generateBill);
+    byId('searchBtn').addEventListener('click', searchRecords);
+    byId('exportData').addEventListener('click', exportJSON);
+    byId('loadDemo').addEventListener('click', loadDemoData);
+    byId('importFile').addEventListener('change', e => e.target.files[0] && importJSON(e.target.files[0]));
+    byId('printBill').addEventListener('click', () => window.print());
+
+    document.querySelector('[data-theme-toggle]').addEventListener('click', () => {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      document.querySelector('[data-theme-toggle]').innerHTML = next === 'dark' ? '<i data-lucide="sun"></i>' : '<i data-lucide="moon"></i>';
+      lucide.createIcons();
+      drawChart();
+    });
+
+    renderAll();
+    setView('dashboard');
+  </script>
+</body>
+</html>
