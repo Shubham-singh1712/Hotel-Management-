@@ -1,0 +1,107 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@200..800&display=swap');
+
+@import "tailwindcss";
+
+
+@theme {
+  --color-gold-50: #FCF9EE;
+  --color-gold-100: #F7F0D0;
+  --color-gold-200: #EEDE9C;
+  --color-gold-300: #E5CA68;
+  --color-gold-400: #DCB53E;
+  --color-gold-500: #D4AF37; /* AuraStay Gold */
+  --color-gold-600: #B28F27;
+  --color-gold-700: #8E701C;
+  --color-gold-800: #675013;
+  --color-gold-900: #46360C;
+  
+  --color-navy-50: #ECEFF2;
+  --color-navy-100: #CDD4DC;
+  --color-navy-200: #ADB9C6;
+  --color-navy-300: #8D9FB1;
+  --color-navy-400: #6D849B;
+  --color-navy-500: #4E6985;
+  --color-navy-600: #3B536C;
+  --color-navy-700: #293D52;
+  --color-navy-800: #172639;
+  --color-navy-900: #0F172A; /* Slate/Navy Card Background */
+  --color-navy-950: #070A13; /* Primary Luxury Background */
+
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", sans-serif;
+}
+
+:root {
+  --background: #070A13;
+  --foreground: #F8FAFC;
+  --gold: #D4AF37;
+}
+
+.light-theme {
+  --background: #F8FAFC;
+  --foreground: #070A13;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  overflow-x: hidden;
+}
+
+/* Custom Hide Scrollbar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Glassmorphism Classes */
+.glass-panel {
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(212, 175, 55, 0.08);
+}
+
+.glass-panel-light {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+.glass-card {
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(212, 175, 55, 0.12);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.glass-card-light {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+}
+
+.gold-gradient {
+  background: linear-gradient(135deg, #F5E3A6 0%, #D4AF37 50%, #B89047 100%);
+}
+
+.gold-gradient-text {
+  background: linear-gradient(135deg, #F5E3A6 0%, #D4AF37 50%, #B89047 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gold-border-glow {
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.15);
+}
+
+/* Calendar Scheduler customization */
+.scheduler-grid {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+}
